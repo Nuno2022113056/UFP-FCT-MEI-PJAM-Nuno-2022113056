@@ -33,4 +33,7 @@ class TmdbService {
 
   Future<List<Movie>> getNowPlaying() =>
       _getMovies('/movie/now_playing', {'region': 'PT'});
+
+  Future<List<Movie>> searchMovies(String query) =>
+      _getMovies('/search/movie', {'query': query});
 }
