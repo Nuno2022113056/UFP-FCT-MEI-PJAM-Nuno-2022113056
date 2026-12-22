@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:pjam_movie_tracker/models/movie.dart';
+import 'package:pjam_movie_tracker/models/movie_details.dart';
 
 class TmdbService {
   static const String _token = String.fromEnvironment('TMDB_TOKEN');
@@ -12,7 +13,7 @@ class TmdbService {
     'accept': 'application/json',
   };
 
-  Future<List<Movie>> _getMovies(
+  Future<Map<String, dynamic>> _getJson(
     String path, [
     Map<String, String>? query,
   ]) async {
@@ -22,7 +23,14 @@ class TmdbService {
     if (response.statusCode != 200) {
       throw Exception('Erro TMDB: ${response.statusCode}');
     }
-    final data = jsonDecode(response.body) as Map<String, dynamic>;
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  Future<List<Movie>> _getMovies(
+    String path, [
+    Map<String, String>? query,
+  ]) async {
+    final data = await _getJson(path, query);
     final results = data['results'] as List<dynamic>;
     return results
         .map((e) => Movie.fromJson(e as Map<String, dynamic>))
@@ -36,4 +44,11 @@ class TmdbService {
 
   Future<List<Movie>> searchMovies(String query) =>
       _getMovies('/search/movie', {'query': query});
+
+  Future<MovieDetails> getMovieDetails(int id) async {
+    final data = await _getJson('/movie/$id', {
+      'append_to_response': 'credits',
+    });
+    return MovieDetails.fromJson(data);
+  }
 }
