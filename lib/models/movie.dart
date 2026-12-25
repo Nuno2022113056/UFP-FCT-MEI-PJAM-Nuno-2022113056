@@ -29,6 +29,16 @@ class Movie {
     );
   }
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'poster_path': posterPath,
+    'backdrop_path': backdropPath,
+    'overview': overview,
+    'vote_average': voteAverage,
+    'release_date': releaseDate,
+  };
+
   String? get posterUrl =>
       posterPath == null ? null : 'https://image.tmdb.org/t/p/w500$posterPath';
 

@@ -4,6 +4,8 @@ import 'package:pjam_movie_tracker/models/movie_details.dart';
 import 'package:pjam_movie_tracker/services/tmdb_service.dart';
 import 'package:pjam_movie_tracker/ui/app_theme.dart';
 import 'package:pjam_movie_tracker/ui/widgets/cast_card.dart';
+import 'package:provider/provider.dart';
+import 'package:pjam_movie_tracker/state/library_store.dart';
 
 class MovieDetailPage extends StatefulWidget {
   final Movie movie;
@@ -28,11 +30,6 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
     setState(() {
       _details = _service.getMovieDetails(widget.movie.id);
     });
-  }
-
-  void _showSoon(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -173,28 +170,52 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
   }
 
   Widget _buildActions() {
+    final movie = widget.movie;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: FilledButton.icon(
-              onPressed: () => _showSoon("Em breve: guardar em 'Vistos'"),
-              icon: const Icon(Icons.check),
-              label: const Text('Já vi'),
+      child: Consumer<LibraryStore>(
+        builder: (context, store, _) => Row(
+          children: [
+            Expanded(
+              child: _buildActionButton(
+                active: store.isWatched(movie.id),
+                icon: Icons.check,
+                label: 'Já vi',
+                onPressed: () => store.toggleWatched(movie),
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () => _showSoon("Em breve: guardar em 'Planeio ver'"),
-              icon: const Icon(Icons.bookmark_add_outlined),
-              label: const Text('Planeio ver'),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildActionButton(
+                active: store.isPlanned(movie.id),
+                icon: Icons.bookmark,
+                label: 'Planeio ver',
+                onPressed: () => store.togglePlanned(movie),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  Widget _buildActionButton({
+    required bool active,
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return active
+        ? FilledButton.icon(
+            onPressed: onPressed,
+            icon: Icon(icon),
+            label: Text(label),
+          )
+        : OutlinedButton.icon(
+            onPressed: onPressed,
+            icon: Icon(icon),
+            label: Text(label),
+          );
   }
 
   Widget _buildOverview() {
