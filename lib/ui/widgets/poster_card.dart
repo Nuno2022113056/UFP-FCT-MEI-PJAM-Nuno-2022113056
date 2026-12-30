@@ -11,47 +11,61 @@ class PosterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => MovieDetailPage(movie: movie)),
-        );
-      },
-      child: SizedBox(
-        width: 130,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: AspectRatio(
-                aspectRatio: 2 / 3,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (movie.posterUrl == null)
-                      Container(
-                        color: AppTheme.card,
-                        child: const Icon(Icons.movie),
-                      )
-                    else
-                      Image.network(movie.posterUrl!, fit: BoxFit.cover),
-                    if (rating != null)
-                      Positioned(
-                        top: 6,
-                        right: 6,
-                        child: _RatingBadge(rating: rating!),
-                      ),
-                  ],
+    return Stack(
+      children: [
+        SizedBox(
+          width: 130,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: AspectRatio(
+                  aspectRatio: 2 / 3,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (movie.posterUrl == null)
+                        Container(
+                          color: AppTheme.card,
+                          child: const Icon(Icons.movie),
+                        )
+                      else
+                        Image.network(movie.posterUrl!, fit: BoxFit.cover),
+                      if (rating != null)
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: _RatingBadge(rating: rating!),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(movie.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ],
+              const SizedBox(height: 6),
+              Text(movie.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ],
+          ),
         ),
-      ),
+        Positioned.fill(
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              hoverColor: Colors.white10,
+              splashColor: Colors.white24,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => MovieDetailPage(movie: movie),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
