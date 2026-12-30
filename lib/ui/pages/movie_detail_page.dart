@@ -47,6 +47,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                   children: [
                     _buildHeader(snapshot.data),
                     _buildActions(),
+                    _buildRating(),
                     _buildOverview(),
                     _buildCast(snapshot),
                     const SizedBox(height: 32),
@@ -216,6 +217,47 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
             icon: Icon(icon),
             label: Text(label),
           );
+  }
+
+  Widget _buildRating() {
+    final movie = widget.movie;
+    return Consumer<LibraryStore>(
+      builder: (context, store, _) {
+        if (!store.isWatched(movie.id)) return const SizedBox.shrink();
+        final rating = store.ratingOf(movie.id) ?? 0;
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                rating == 0 ? 'Dá a tua nota' : 'A tua nota: $rating / 10',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (var i = 1; i <= 10; i++)
+                    Expanded(
+                      child: InkResponse(
+                        onTap: () => store.rate(movie.id, i),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Icon(
+                            i <= rating ? Icons.star : Icons.star_border,
+                            color: Colors.amber,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildOverview() {

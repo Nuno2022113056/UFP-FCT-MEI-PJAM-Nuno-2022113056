@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:pjam_movie_tracker/state/library_store.dart';
 import 'package:pjam_movie_tracker/ui/app_theme.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -13,6 +15,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final store = context.watch<LibraryStore>();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Perfil'),
@@ -26,21 +30,33 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: const [
-          SizedBox(height: 16),
-          Center(
+        children: [
+          const SizedBox(height: 16),
+          const Center(
             child: CircleAvatar(
               radius: 60,
               backgroundColor: AppTheme.card,
               child: Icon(Icons.person, size: 64),
             ),
           ),
-          SizedBox(height: 12),
-          Center(child: Text('Nuno Silva', style: TextStyle(fontSize: 18))),
-          SizedBox(height: 24),
-          _StatTile(label: 'Nº Filmes Assistidos', value: '12'),
-          _StatTile(label: 'Nota Média Dada', value: '8.4'),
-          _StatTile(label: 'Filme Favorito', value: 'Interstellar'),
+          const SizedBox(height: 12),
+          const Center(
+            child: Text('Nuno Silva', style: TextStyle(fontSize: 18)),
+          ),
+          const SizedBox(height: 24),
+          _StatTile(
+            label: 'Nº Filmes Assistidos',
+            value: '${store.watched.length}',
+          ),
+          _StatTile(label: 'Planeio Ver', value: '${store.planned.length}'),
+          _StatTile(
+            label: 'Nota Média Dada',
+            value: store.averageRating?.toStringAsFixed(1) ?? '—',
+          ),
+          _StatTile(
+            label: 'Filme Favorito',
+            value: store.favorite?.title ?? '—',
+          ),
         ],
       ),
     );
@@ -58,14 +74,25 @@ class _StatTile extends StatelessWidget {
     return Card(
       color: AppTheme.card,
       margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        title: Text(label),
-        trailing: Text(
-          value,
-          style: const TextStyle(
-            color: AppTheme.accent,
-            fontWeight: FontWeight.bold,
-          ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Text(label),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppTheme.accent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

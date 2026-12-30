@@ -31,6 +31,7 @@ class ListsPage extends StatelessWidget {
             _MovieGrid(
               movies: store.watched,
               emptyText: 'Ainda não marcaste filmes como vistos',
+              ratingOf: store.ratingOf,
             ),
             _MovieGrid(
               movies: store.planned,
@@ -46,8 +47,13 @@ class ListsPage extends StatelessWidget {
 class _MovieGrid extends StatelessWidget {
   final List<Movie> movies;
   final String emptyText;
+  final int? Function(int id)? ratingOf;
 
-  const _MovieGrid({required this.movies, required this.emptyText});
+  const _MovieGrid({
+    required this.movies,
+    required this.emptyText,
+    this.ratingOf,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +69,8 @@ class _MovieGrid extends StatelessWidget {
         mainAxisSpacing: 12,
       ),
       itemCount: movies.length,
-      itemBuilder: (context, i) => PosterCard(movie: movies[i]),
+      itemBuilder: (context, i) =>
+          PosterCard(movie: movies[i], rating: ratingOf?.call(movies[i].id)),
     );
   }
 }
