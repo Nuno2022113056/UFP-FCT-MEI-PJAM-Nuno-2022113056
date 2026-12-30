@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:pjam_movie_tracker/models/movie.dart';
 import 'package:pjam_movie_tracker/services/tmdb_service.dart';
+import 'package:pjam_movie_tracker/state/profile_store.dart';
 import 'package:pjam_movie_tracker/ui/widgets/movie_row.dart';
 
 class HomePage extends StatefulWidget {
@@ -24,12 +26,24 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final profile = context.watch<ProfileStore>();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Home')),
       body: ListView(
         children: [
-          MovieRow(title: 'Destaques', future: _trending),
-          MovieRow(title: 'Novidades', future: _nowPlaying),
+          if (profile.showTrending)
+            MovieRow(title: 'Destaques', future: _trending),
+          if (profile.showNowPlaying)
+            MovieRow(title: 'Novidades', future: _nowPlaying),
+          if (!profile.showTrending && !profile.showNowPlaying)
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Text(
+                'Escolheste não mostrar filmes na Home',
+                textAlign: TextAlign.center,
+              ),
+            ),
         ],
       ),
     );

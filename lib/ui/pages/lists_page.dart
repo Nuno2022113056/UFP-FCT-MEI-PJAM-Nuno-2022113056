@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pjam_movie_tracker/models/movie.dart';
 import 'package:pjam_movie_tracker/state/library_store.dart';
+import 'package:pjam_movie_tracker/state/profile_store.dart';
 import 'package:pjam_movie_tracker/ui/widgets/poster_card.dart';
 
 class ListsPage extends StatelessWidget {
@@ -10,6 +11,7 @@ class ListsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<LibraryStore>();
+    final showRatings = context.watch<ProfileStore>().showRatings;
 
     return DefaultTabController(
       length: 2,
@@ -31,7 +33,7 @@ class ListsPage extends StatelessWidget {
             _MovieGrid(
               movies: store.watched,
               emptyText: 'Ainda não marcaste filmes como vistos',
-              ratingOf: store.ratingOf,
+              ratingOf: showRatings ? store.ratingOf : null,
             ),
             _MovieGrid(
               movies: store.planned,

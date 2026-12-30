@@ -2,16 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pjam_movie_tracker/state/library_store.dart';
+import 'package:pjam_movie_tracker/state/profile_store.dart';
 import 'package:pjam_movie_tracker/ui/app_theme.dart';
-import 'package:pjam_movie_tracker/ui/home_shell.dart';
+import 'package:pjam_movie_tracker/ui/pages/welcome_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => LibraryStore(prefs),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => LibraryStore(prefs)),
+        ChangeNotifierProvider(create: (_) => ProfileStore(prefs)),
+      ],
       child: const MovieTrackerApp(),
     ),
   );
@@ -26,7 +30,7 @@ class MovieTrackerApp extends StatelessWidget {
       title: 'PJAM Movie Tracker',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      home: const HomeShell(),
+      home: const WelcomePage(),
     );
   }
 }

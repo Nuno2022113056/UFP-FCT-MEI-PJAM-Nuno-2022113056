@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pjam_movie_tracker/state/library_store.dart';
+import 'package:pjam_movie_tracker/state/profile_store.dart';
 import 'package:pjam_movie_tracker/ui/app_theme.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -16,6 +17,7 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<LibraryStore>();
+    final profile = context.watch<ProfileStore>();
 
     return Scaffold(
       appBar: AppBar(
@@ -40,9 +42,17 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
           const SizedBox(height: 12),
-          const Center(
-            child: Text('Nuno Silva', style: TextStyle(fontSize: 18)),
+          Center(
+            child: Text(profile.name, style: const TextStyle(fontSize: 18)),
           ),
+          if (profile.bio.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              profile.bio,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white60),
+            ),
+          ],
           const SizedBox(height: 24),
           _StatTile(
             label: 'Nº Filmes Assistidos',
@@ -56,6 +66,10 @@ class _ProfilePageState extends State<ProfilePage> {
           _StatTile(
             label: 'Filme Favorito',
             value: store.favorite?.title ?? '—',
+          ),
+          _StatTile(
+            label: 'Género Favorito',
+            value: profile.favoriteGenre ?? '—',
           ),
         ],
       ),
