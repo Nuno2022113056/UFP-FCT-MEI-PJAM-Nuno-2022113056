@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pjam_movie_tracker/models/movie.dart';
+import 'package:pjam_movie_tracker/ui/pages/see_all_page.dart';
 import 'package:pjam_movie_tracker/ui/widgets/poster_card.dart';
 
 class MovieRow extends StatelessWidget {
@@ -19,7 +20,17 @@ class MovieRow extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(title, style: Theme.of(context).textTheme.titleMedium),
-              TextButton(onPressed: () {}, child: const Text('Ver Tudo')),
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SeeAllPage(title: title, future: future),
+                    ),
+                  );
+                },
+                child: const Text('Ver Tudo'),
+              ),
             ],
           ),
         ),

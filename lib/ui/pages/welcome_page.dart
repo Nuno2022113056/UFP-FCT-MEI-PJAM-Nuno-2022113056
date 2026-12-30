@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:pjam_movie_tracker/models/genre.dart';
 import 'package:pjam_movie_tracker/models/movie.dart';
 import 'package:pjam_movie_tracker/services/tmdb_service.dart';
 import 'package:pjam_movie_tracker/state/profile_store.dart';
@@ -15,15 +16,6 @@ class WelcomePage extends StatefulWidget {
 }
 
 class _WelcomePageState extends State<WelcomePage> {
-  static const List<String> _genres = [
-    'Ação',
-    'Animação',
-    'Comédia',
-    'Drama',
-    'Ficção científica',
-    'Terror',
-  ];
-
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _email;
@@ -154,8 +146,8 @@ class _WelcomePageState extends State<WelcomePage> {
             isExpanded: true,
             decoration: _decoration('Género favorito', Icons.local_movies),
             items: [
-              for (final genre in _genres)
-                DropdownMenuItem(value: genre, child: Text(genre)),
+              for (final genre in Genre.all)
+                DropdownMenuItem(value: genre.name, child: Text(genre.name)),
             ],
             onChanged: (value) => setState(() => _genre = value),
           ),

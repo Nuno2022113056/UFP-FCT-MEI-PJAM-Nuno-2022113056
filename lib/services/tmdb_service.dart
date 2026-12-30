@@ -45,6 +45,11 @@ class TmdbService {
   Future<List<Movie>> searchMovies(String query) =>
       _getMovies('/search/movie', {'query': query});
 
+  Future<List<Movie>> getByGenre(int genreId) => _getMovies('/discover/movie', {
+    'with_genres': '$genreId',
+    'sort_by': 'popularity.desc',
+  });
+
   Future<MovieDetails> getMovieDetails(int id) async {
     final data = await _getJson('/movie/$id', {
       'append_to_response': 'credits',
