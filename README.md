@@ -2,9 +2,9 @@
 
 Aplicação móvel de gestão pessoal de filmes, desenvolvida em Flutter.
 
-**Autor:** Nuno Ricardo Matos da Silva (2022113056)
-**Unidade curricular:** Projeto de Aplicações Móveis (PJAM)
-**Curso:** Mestrado em Engenharia Informática — Universidade Fernando Pessoa
+**Autor:** Nuno Ricardo Matos da Silva (2022113056)  
+**Unidade curricular:** Projeto de Aplicações Móveis (PJAM)  
+**Curso:** Mestrado em Engenharia Informática — Universidade Fernando Pessoa  
 **Ano letivo:** 2026/2027
 
 ## Tema
@@ -15,25 +15,57 @@ filmes, consultar os seus detalhes e organizá-los em listas pessoais
 Os dados dos filmes são obtidos a partir da API pública do TMDB
 (The Movie Database). Conforme o enunciado, o foco do projeto é o front-end.
 
-## Funcionalidades (planeadas)
+## Funcionalidades
 
-- Home com filmes em destaque, populares e novidades
+- Ecrã de entrada com formulário validado e preferências
+- Home com filas de Destaques e Novidades, e página "Ver Tudo"
 - Pesquisa por título e navegação por género
-- Detalhe do filme (sinopse, elenco, nota, semelhantes)
-- Listas pessoais: "Vistos" e "Planeio ver"
-- Perfil com estatísticas (nº de filmes vistos, nota média)
-- Tema claro/escuro
-- Persistência local no dispositivo
+- Detalhe do filme: sinopse, duração, géneros, realização e elenco
+- Listas "Vistos" e "Planeio ver", com nota pessoal de 1 a 10
+- Perfil com estatísticas calculadas a partir das listas
+- Tema claro e escuro
+- Listas, notas, perfil e preferências guardados no dispositivo
 
-## Stack
+## Tecnologias
 
-- Flutter (front-end)
-- API: TMDB (The Movie Database)
-- Persistência local: sqflite / Hive (a definir)
+| Área | Solução |
+|---|---|
+| Interface | Flutter (Material 3) |
+| Gestão de estado | `provider` (`ChangeNotifier`) |
+| Rede | `http` e API do TMDB |
+| Persistência | `shared_preferences` |
+
+## Estrutura
+
+```
+lib/
+  models/     Movie, MovieDetails, CastMember, Genre
+  services/   TmdbService (pedidos à API)
+  state/      LibraryStore (listas e notas), ProfileStore (perfil e preferências)
+  ui/         tema, páginas (pages) e componentes reutilizáveis (widgets)
+```
 
 ## Como executar
 
-```
-flutter pub get
-flutter run
-```
+Requer o Flutter com Dart 3.13.5 ou superior.
+
+1. O token do TMDB não está no repositório, por segurança. Criar um ficheiro
+   `env.json` na raiz do projeto (já vem incluído no ZIP entregue no Canvas):
+
+   ```json
+   {
+     "TMDB_TOKEN": "API Read Access Token do TMDB"
+   }
+   ```
+
+2. Instalar as dependências e executar:
+
+   ```
+   flutter pub get
+   flutter run --dart-define-from-file=env.json
+   ```
+
+## Créditos
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
+Dados e imagens: [The Movie Database (TMDB)](https://www.themoviedb.org)
