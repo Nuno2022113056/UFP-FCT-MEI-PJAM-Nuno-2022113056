@@ -2,17 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pjam_movie_tracker/state/library_store.dart';
 import 'package:pjam_movie_tracker/state/profile_store.dart';
-import 'package:pjam_movie_tracker/ui/app_theme.dart';
 
-class ProfilePage extends StatefulWidget {
+class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
-
-  @override
-  State<ProfilePage> createState() => _ProfilePageState();
-}
-
-class _ProfilePageState extends State<ProfilePage> {
-  bool _isDark = true;
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +17,9 @@ class _ProfilePageState extends State<ProfilePage> {
         centerTitle: true,
         actions: [
           IconButton(
-            onPressed: () => setState(() => _isDark = !_isDark),
-            icon: Icon(_isDark ? Icons.dark_mode : Icons.light_mode),
+            tooltip: 'Mudar tema',
+            onPressed: () => profile.setDark(!profile.isDark),
+            icon: Icon(profile.isDark ? Icons.dark_mode : Icons.light_mode),
           ),
         ],
       ),
@@ -34,11 +27,11 @@ class _ProfilePageState extends State<ProfilePage> {
         padding: const EdgeInsets.all(16),
         children: [
           const SizedBox(height: 16),
-          const Center(
+          Center(
             child: CircleAvatar(
               radius: 60,
-              backgroundColor: AppTheme.card,
-              child: Icon(Icons.person, size: 64),
+              backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+              child: const Icon(Icons.person, size: 64),
             ),
           ),
           const SizedBox(height: 12),
@@ -50,7 +43,9 @@ class _ProfilePageState extends State<ProfilePage> {
             Text(
               profile.bio,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white60),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
           const SizedBox(height: 24),
@@ -86,7 +81,7 @@ class _StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppTheme.card,
+      color: Theme.of(context).colorScheme.surfaceContainer,
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -100,8 +95,8 @@ class _StatTile extends StatelessWidget {
                 textAlign: TextAlign.end,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppTheme.accent,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),

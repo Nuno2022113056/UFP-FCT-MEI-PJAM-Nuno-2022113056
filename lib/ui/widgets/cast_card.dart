@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:pjam_movie_tracker/models/cast_member.dart';
-import 'package:pjam_movie_tracker/ui/app_theme.dart';
 
 class CastCard extends StatelessWidget {
   final CastMember member;
@@ -19,7 +18,7 @@ class CastCard extends StatelessWidget {
             child: Container(
               width: 100,
               height: 120,
-              color: AppTheme.card,
+              color: Theme.of(context).colorScheme.surfaceContainer,
               child: member.profileUrl == null
                   ? const Icon(Icons.person, size: 40)
                   : Image.network(member.profileUrl!, fit: BoxFit.cover),
@@ -36,7 +35,10 @@ class CastCard extends StatelessWidget {
             member.character,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: Colors.white60),
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

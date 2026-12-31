@@ -154,6 +154,12 @@ class _WelcomePageState extends State<WelcomePage> {
           const SizedBox(height: 16),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
+            title: const Text('Tema escuro'),
+            value: context.watch<ProfileStore>().isDark,
+            onChanged: (value) => context.read<ProfileStore>().setDark(value),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
             title: const Text('Mostrar Destaques na Home'),
             value: _showTrending,
             onChanged: (value) => setState(() => _showTrending = value),
@@ -190,7 +196,7 @@ class _WelcomePageState extends State<WelcomePage> {
       labelText: label,
       prefixIcon: Icon(icon),
       filled: true,
-      fillColor: AppTheme.card,
+      fillColor: Theme.of(context).colorScheme.surfaceContainer,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     );
   }

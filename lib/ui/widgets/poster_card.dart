@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:pjam_movie_tracker/models/movie.dart';
-import 'package:pjam_movie_tracker/ui/app_theme.dart';
 import 'package:pjam_movie_tracker/ui/pages/movie_detail_page.dart';
 
 class PosterCard extends StatelessWidget {
@@ -27,7 +26,7 @@ class PosterCard extends StatelessWidget {
                     children: [
                       if (movie.posterUrl == null)
                         Container(
-                          color: AppTheme.card,
+                          color: Theme.of(context).colorScheme.surfaceContainer,
                           child: const Icon(Icons.movie),
                         )
                       else

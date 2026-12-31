@@ -66,16 +66,16 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
     return SliverAppBar(
       expandedHeight: 220,
       pinned: true,
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.accent,
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           fit: StackFit.expand,
           children: [
             if (url == null)
-              Container(color: AppTheme.card)
+              Container(color: Theme.of(context).colorScheme.surfaceContainer)
             else
               Image.network(url, fit: BoxFit.cover),
-            const DecoratedBox(
+            DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
@@ -83,7 +83,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                   colors: [
                     Colors.black54,
                     Colors.transparent,
-                    AppTheme.background,
+                    Theme.of(context).scaffoldBackgroundColor,
                   ],
                 ),
               ),
@@ -115,7 +115,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                 child: Container(
                   width: 110,
                   height: 165,
-                  color: AppTheme.card,
+                  color: Theme.of(context).colorScheme.surfaceContainer,
                   child: movie.posterUrl == null
                       ? const Icon(Icons.movie)
                       : Image.network(movie.posterUrl!, fit: BoxFit.cover),
@@ -133,7 +133,12 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Text(info, style: const TextStyle(color: Colors.white60)),
+                    Text(
+                      info,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -271,7 +276,10 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
           const SizedBox(height: 8),
           Text(
             overview.isEmpty ? 'Sem sinopse disponível.' : overview,
-            style: const TextStyle(height: 1.5, color: Colors.white70),
+            style: TextStyle(
+              height: 1.5,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),

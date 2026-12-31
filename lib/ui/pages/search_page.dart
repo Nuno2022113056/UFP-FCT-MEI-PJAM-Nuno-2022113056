@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:pjam_movie_tracker/models/genre.dart';
 import 'package:pjam_movie_tracker/models/movie.dart';
 import 'package:pjam_movie_tracker/services/tmdb_service.dart';
-import 'package:pjam_movie_tracker/ui/app_theme.dart';
 import 'package:pjam_movie_tracker/ui/widgets/movie_grid.dart';
 import 'package:pjam_movie_tracker/ui/widgets/movie_row.dart';
 
@@ -75,7 +74,7 @@ class _SearchPageState extends State<SearchPage> {
         decoration: InputDecoration(
           hintText: 'Pesquisar por título',
           filled: true,
-          fillColor: AppTheme.card,
+          fillColor: Theme.of(context).colorScheme.surfaceContainer,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,

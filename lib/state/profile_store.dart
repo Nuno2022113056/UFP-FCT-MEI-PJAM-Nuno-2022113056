@@ -10,9 +10,15 @@ class ProfileStore extends ChangeNotifier {
   String get email => _prefs.getString('email') ?? '';
   String get bio => _prefs.getString('bio') ?? '';
   String? get favoriteGenre => _prefs.getString('favoriteGenre');
+  bool get isDark => _prefs.getBool('isDark') ?? true;
   bool get showTrending => _prefs.getBool('showTrending') ?? true;
   bool get showNowPlaying => _prefs.getBool('showNowPlaying') ?? true;
   bool get showRatings => _prefs.getBool('showRatings') ?? true;
+
+  Future<void> setDark(bool value) async {
+    await _prefs.setBool('isDark', value);
+    notifyListeners();
+  }
 
   Future<void> save({
     required String name,
