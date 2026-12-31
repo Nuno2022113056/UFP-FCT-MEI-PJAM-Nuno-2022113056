@@ -97,7 +97,7 @@ class _WelcomePageState extends State<WelcomePage> {
               ),
               const SizedBox(height: 16),
               Text(
-                'PJAM Movie Tracker',
+                'MovieManager',
                 style: Theme.of(context).textTheme.headlineSmall
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),

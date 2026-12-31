@@ -66,6 +66,16 @@ class ProfilePage extends StatelessWidget {
             label: 'Género Favorito',
             value: profile.favoriteGenre ?? '—',
           ),
+          const SizedBox(height: 16),
+          Text(
+            'This product uses the TMDB API but is not endorsed or certified '
+            'by TMDB.\nwww.themoviedb.org',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );

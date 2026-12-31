@@ -29,7 +29,7 @@ class MovieTrackerApp extends StatelessWidget {
     final isDark = context.watch<ProfileStore>().isDark;
 
     return MaterialApp(
-      title: 'PJAM Movie Tracker',
+      title: 'MovieManager',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

@@ -17,6 +17,9 @@ class TmdbService {
     String path, [
     Map<String, String>? query,
   ]) async {
+    if (_token.isEmpty) {
+      throw Exception('Falta o token do TMDB (ver o README)');
+    }
     final uri = Uri.parse('$_baseUrl$path')
         .replace(queryParameters: {'language': 'pt-PT', ...?query});
     final response = await http.get(uri, headers: _headers);

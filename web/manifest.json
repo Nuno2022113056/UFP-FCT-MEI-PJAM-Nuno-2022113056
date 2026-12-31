@@ -1,11 +1,11 @@
 {
-    "name": "pjam_movie_tracker",
-    "short_name": "pjam_movie_tracker",
+    "name": "MovieManager",
+    "short_name": "MovieManager",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Gestão pessoal de filmes",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
