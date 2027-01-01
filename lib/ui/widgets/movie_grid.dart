@@ -5,13 +5,13 @@ import 'package:pjam_movie_tracker/ui/widgets/poster_card.dart';
 class MovieGrid extends StatelessWidget {
   final List<Movie> movies;
   final String emptyText;
-  final int? Function(int id)? ratingOf;
+  final bool showRatings;
 
   const MovieGrid({
     super.key,
     required this.movies,
     required this.emptyText,
-    this.ratingOf,
+    this.showRatings = false,
   });
 
   @override
@@ -28,8 +28,8 @@ class MovieGrid extends StatelessWidget {
         mainAxisSpacing: 12,
       ),
       itemCount: movies.length,
-      itemBuilder: (context, i) =>
-          PosterCard(movie: movies[i], rating: ratingOf?.call(movies[i].id)),
+      itemBuilder: (context, index) =>
+          PosterCard(movie: movies[index], showRating: showRatings),
     );
   }
 }

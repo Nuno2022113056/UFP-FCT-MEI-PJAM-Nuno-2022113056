@@ -1,103 +1,72 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:pjam_movie_tracker/models/movie.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:pjam_movie_tracker/services/sqlite_db.dart';
 
+/// Estado partilhado: os filmes que o utilizador guardou.
 class LibraryStore extends ChangeNotifier {
-  static const String _watchedKey = 'watched';
-  static const String _plannedKey = 'planned';
-  static const String _ratingsKey = 'ratings';
+  final SqliteDB _db = SqliteDB.sqlite;
+  List<Movie> _movies = [];
 
-  final SharedPreferences _prefs;
-  final List<Movie> _watched;
-  final List<Movie> _planned;
-  final Map<int, int> _ratings;
+  List<Movie> get watched =>
+      _movies.where((m) => m.status == MovieStatus.watched).toList();
 
-  LibraryStore(this._prefs)
-    : _watched = _readMovies(_prefs, _watchedKey),
-      _planned = _readMovies(_prefs, _plannedKey),
-      _ratings = _readRatings(_prefs);
+  List<Movie> get planned =>
+      _movies.where((m) => m.status == MovieStatus.planned).toList();
 
-  List<Movie> get watched => List.unmodifiable(_watched);
-  List<Movie> get planned => List.unmodifiable(_planned);
-
-  bool isWatched(int id) => _watched.any((m) => m.id == id);
-  bool isPlanned(int id) => _planned.any((m) => m.id == id);
-  int? ratingOf(int id) => _ratings[id];
+  /// Devolve o filme guardado, ou null se não estiver em nenhuma lista.
+  Movie? find(int id) {
+    for (final movie in _movies) {
+      if (movie.id == id) return movie;
+    }
+    return null;
+  }
 
   double? get averageRating {
-    if (_ratings.isEmpty) return null;
-    final total = _ratings.values.reduce((a, b) => a + b);
-    return total / _ratings.length;
+    final rated = watched.where((m) => m.rating != null).toList();
+    if (rated.isEmpty) return null;
+
+    var total = 0;
+    for (final movie in rated) {
+      total += movie.rating!;
+    }
+    return total / rated.length;
   }
 
   Movie? get favorite {
     Movie? best;
-    var bestRating = 0;
-    for (final movie in _watched) {
-      final rating = _ratings[movie.id] ?? 0;
-      if (rating > bestRating) {
+    for (final movie in watched) {
+      if (movie.rating != null && movie.rating! > (best?.rating ?? 0)) {
         best = movie;
-        bestRating = rating;
       }
     }
     return best;
   }
 
-  Future<void> toggleWatched(Movie movie) =>
-      _toggle(movie, target: _watched, other: _planned);
-
-  Future<void> togglePlanned(Movie movie) =>
-      _toggle(movie, target: _planned, other: _watched);
-
-  Future<void> rate(int id, int rating) async {
-    if (!isWatched(id)) return;
-    _ratings[id] = rating;
+  /// Lê os filmes da base de dados e avisa os ecrãs.
+  Future<void> loadMovies() async {
+    _movies = await _db.readAll();
     notifyListeners();
-    await _save();
   }
 
-  Future<void> _toggle(
-    Movie movie, {
-    required List<Movie> target,
-    required List<Movie> other,
-  }) async {
-    if (target.any((m) => m.id == movie.id)) {
-      target.removeWhere((m) => m.id == movie.id);
+  /// Põe o filme na lista, muda-o de lista ou, se já lá estava, tira-o.
+  Future<void> toggle(Movie movie, MovieStatus status) async {
+    final saved = find(movie.id);
+
+    if (saved == null) {
+      await _db.create(movie.fromCopy(status: status));
+    } else if (saved.status == status) {
+      await _db.delete(movie.id);
     } else {
-      target.insert(0, movie);
-      other.removeWhere((m) => m.id == movie.id);
+      await _db.update(saved.fromCopy(status: status));
     }
-    // Só os filmes vistos podem ter nota.
-    _ratings.removeWhere((id, _) => !isWatched(id));
-    notifyListeners();
-    await _save();
+    await loadMovies();
   }
 
-  Future<void> _save() async {
-    await _prefs.setStringList(_watchedKey, _encodeMovies(_watched));
-    await _prefs.setStringList(_plannedKey, _encodeMovies(_planned));
-    await _prefs.setString(
-      _ratingsKey,
-      jsonEncode(_ratings.map((id, rating) => MapEntry('$id', rating))),
-    );
-  }
+  Future<void> rate(Movie movie, int rating) async {
+    final saved = find(movie.id);
+    if (saved == null) return;
 
-  static List<String> _encodeMovies(List<Movie> movies) =>
-      movies.map((m) => jsonEncode(m.toJson())).toList();
-
-  static List<Movie> _readMovies(SharedPreferences prefs, String key) {
-    final saved = prefs.getStringList(key) ?? [];
-    return saved
-        .map((s) => Movie.fromJson(jsonDecode(s) as Map<String, dynamic>))
-        .toList();
-  }
-
-  static Map<int, int> _readRatings(SharedPreferences prefs) {
-    final saved = prefs.getString(_ratingsKey);
-    if (saved == null) return {};
-    final data = jsonDecode(saved) as Map<String, dynamic>;
-    return data.map((id, rating) => MapEntry(int.parse(id), rating as int));
+    await _db.update(saved.fromCopy(rating: rating));
+    await loadMovies();
   }
 }

@@ -8,47 +8,76 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = context.watch<LibraryStore>();
-    final profile = context.watch<ProfileStore>();
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Perfil'),
         centerTitle: true,
         actions: [
-          IconButton(
-            tooltip: 'Mudar tema',
-            onPressed: () => profile.setDark(!profile.isDark),
-            icon: Icon(profile.isDark ? Icons.dark_mode : Icons.light_mode),
+          Consumer<ProfileStore>(
+            builder: (context, profile, child) => IconButton(
+              tooltip: 'Mudar tema',
+              onPressed: () => profile.setDark(!profile.isDark),
+              icon: Icon(profile.isDark ? Icons.dark_mode : Icons.light_mode),
+            ),
           ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          _buildUser(),
+          _buildStats(),
           const SizedBox(height: 16),
-          Center(
-            child: CircleAvatar(
+          Text(
+            'This product uses the TMDB API but is not endorsed or certified '
+            'by TMDB.\nwww.themoviedb.org',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUser() {
+    return Consumer<ProfileStore>(
+      builder: (context, profile, child) {
+        final colors = Theme.of(context).colorScheme;
+
+        return Column(
+          children: [
+            const SizedBox(height: 16),
+            CircleAvatar(
               radius: 60,
-              backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+              backgroundColor: colors.surfaceContainer,
               child: const Icon(Icons.person, size: 64),
             ),
-          ),
-          const SizedBox(height: 12),
-          Center(
-            child: Text(profile.name, style: const TextStyle(fontSize: 18)),
-          ),
-          if (profile.bio.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              profile.bio,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+            const SizedBox(height: 12),
+            Text(profile.name, style: const TextStyle(fontSize: 18)),
+            if (profile.bio.isNotEmpty)
+              Text(
+                profile.bio,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: colors.onSurfaceVariant),
               ),
+            const SizedBox(height: 24),
+            _StatTile(
+              label: 'Género Favorito',
+              value: profile.favoriteGenre ?? '—',
             ),
           ],
-          const SizedBox(height: 24),
+        );
+      },
+    );
+  }
+
+  Widget _buildStats() {
+    return Consumer<LibraryStore>(
+      builder: (context, store, child) => Column(
+        children: [
           _StatTile(
             label: 'Nº Filmes Assistidos',
             value: '${store.watched.length}',
@@ -61,20 +90,6 @@ class ProfilePage extends StatelessWidget {
           _StatTile(
             label: 'Filme Favorito',
             value: store.favorite?.title ?? '—',
-          ),
-          _StatTile(
-            label: 'Género Favorito',
-            value: profile.favoriteGenre ?? '—',
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'This product uses the TMDB API but is not endorsed or certified '
-            'by TMDB.\nwww.themoviedb.org',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
           ),
         ],
       ),

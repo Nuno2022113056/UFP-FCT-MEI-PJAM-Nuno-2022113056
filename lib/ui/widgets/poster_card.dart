@@ -4,9 +4,9 @@ import 'package:pjam_movie_tracker/ui/pages/movie_detail_page.dart';
 
 class PosterCard extends StatelessWidget {
   final Movie movie;
-  final int? rating;
+  final bool showRating;
 
-  const PosterCard({super.key, required this.movie, this.rating});
+  const PosterCard({super.key, required this.movie, this.showRating = false});
 
   @override
   Widget build(BuildContext context) {
@@ -31,11 +31,11 @@ class PosterCard extends StatelessWidget {
                         )
                       else
                         Image.network(movie.posterUrl!, fit: BoxFit.cover),
-                      if (rating != null)
+                      if (showRating && movie.rating != null)
                         Positioned(
                           top: 6,
                           right: 6,
-                          child: _RatingBadge(rating: rating!),
+                          child: _RatingBadge(rating: movie.rating!),
                         ),
                     ],
                   ),
@@ -57,7 +57,7 @@ class PosterCard extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => MovieDetailPage(movie: movie),
+                    builder: (context) => MovieDetailPage(movie: movie),
                   ),
                 );
               },

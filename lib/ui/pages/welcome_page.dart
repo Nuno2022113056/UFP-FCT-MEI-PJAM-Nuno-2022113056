@@ -27,7 +27,7 @@ class _WelcomePageState extends State<WelcomePage> {
   @override
   void initState() {
     super.initState();
-    final profile = context.read<ProfileStore>();
+    final profile = Provider.of<ProfileStore>(context, listen: false);
     _name = TextEditingController(text: profile.name);
     _email = TextEditingController(text: profile.email);
     _bio = TextEditingController(text: profile.bio);
@@ -62,20 +62,20 @@ class _WelcomePageState extends State<WelcomePage> {
   Future<void> _enter() async {
     if (!_formKey.currentState!.validate()) return;
 
-    await context.read<ProfileStore>().save(
-      name: _name.text.trim(),
-      email: _email.text.trim(),
-      bio: _bio.text.trim(),
-      favoriteGenre: _genre,
-      showTrending: _showTrending,
-      showNowPlaying: _showNowPlaying,
-      showRatings: _showRatings,
-    );
+    final profile = Provider.of<ProfileStore>(context, listen: false);
+    profile.name = _name.text.trim();
+    profile.email = _email.text.trim();
+    profile.bio = _bio.text.trim();
+    profile.favoriteGenre = _genre;
+    profile.showTrending = _showTrending;
+    profile.showNowPlaying = _showNowPlaying;
+    profile.showRatings = _showRatings;
+    await profile.saveData();
 
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const HomeShell()),
+      MaterialPageRoute(builder: (context) => const HomeShell()),
     );
   }
 
@@ -152,11 +152,13 @@ class _WelcomePageState extends State<WelcomePage> {
             onChanged: (value) => setState(() => _genre = value),
           ),
           const SizedBox(height: 16),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Tema escuro'),
-            value: context.watch<ProfileStore>().isDark,
-            onChanged: (value) => context.read<ProfileStore>().setDark(value),
+          Consumer<ProfileStore>(
+            builder: (context, profile, child) => SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Tema escuro'),
+              value: profile.isDark,
+              onChanged: (value) => profile.setDark(value),
+            ),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,

@@ -1,3 +1,5 @@
+enum MovieStatus { watched, planned }
+
 class Movie {
   final int id;
   final String title;
@@ -7,6 +9,10 @@ class Movie {
   final double voteAverage;
   final String releaseDate;
 
+  // Dados do utilizador: ficam a null nos filmes que vêm da API.
+  final MovieStatus? status;
+  final int? rating;
+
   const Movie({
     required this.id,
     required this.title,
@@ -15,9 +21,14 @@ class Movie {
     required this.overview,
     required this.voteAverage,
     required this.releaseDate,
+    this.status,
+    this.rating,
   });
 
+  /// Cria um filme a partir da API ou de uma linha da base de dados.
   factory Movie.fromJson(Map<String, dynamic> json) {
+    final status = json['my_status'] as String?;
+
     return Movie(
       id: json['id'] as int,
       title: (json['title'] ?? '') as String,
@@ -26,10 +37,13 @@ class Movie {
       overview: (json['overview'] ?? '') as String,
       voteAverage: (json['vote_average'] as num?)?.toDouble() ?? 0.0,
       releaseDate: (json['release_date'] ?? '') as String,
+      status: status == null ? null : MovieStatus.values.byName(status),
+      rating: json['my_rating'] as int?,
     );
   }
 
-  Map<String, dynamic> toJson() => {
+  /// Converte o filme numa linha da base de dados.
+  Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
     'poster_path': posterPath,
@@ -37,7 +51,22 @@ class Movie {
     'overview': overview,
     'vote_average': voteAverage,
     'release_date': releaseDate,
+    'my_status': status?.name,
+    'my_rating': rating,
   };
+
+  /// Copia o filme com outro estado. A nota só passa se for indicada.
+  Movie fromCopy({MovieStatus? status, int? rating}) => Movie(
+    id: id,
+    title: title,
+    posterPath: posterPath,
+    backdropPath: backdropPath,
+    overview: overview,
+    voteAverage: voteAverage,
+    releaseDate: releaseDate,
+    status: status ?? this.status,
+    rating: rating,
+  );
 
   String? get posterUrl =>
       posterPath == null ? null : 'https://image.tmdb.org/t/p/w500$posterPath';

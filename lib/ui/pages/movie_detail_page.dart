@@ -171,27 +171,31 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Consumer<LibraryStore>(
-        builder: (context, store, _) => Row(
-          children: [
-            Expanded(
-              child: _buildActionButton(
-                active: store.isWatched(movie.id),
-                icon: Icons.check,
-                label: 'Já vi',
-                onPressed: () => store.toggleWatched(movie),
+        builder: (context, store, child) {
+          final status = store.find(movie.id)?.status;
+
+          return Row(
+            children: [
+              Expanded(
+                child: _buildActionButton(
+                  active: status == MovieStatus.watched,
+                  icon: Icons.check,
+                  label: 'Já vi',
+                  onPressed: () => store.toggle(movie, MovieStatus.watched),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildActionButton(
-                active: store.isPlanned(movie.id),
-                icon: Icons.bookmark,
-                label: 'Planeio ver',
-                onPressed: () => store.togglePlanned(movie),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildActionButton(
+                  active: status == MovieStatus.planned,
+                  icon: Icons.bookmark,
+                  label: 'Planeio ver',
+                  onPressed: () => store.toggle(movie, MovieStatus.planned),
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -218,9 +222,12 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
   Widget _buildRating() {
     final movie = widget.movie;
     return Consumer<LibraryStore>(
-      builder: (context, store, _) {
-        if (!store.isWatched(movie.id)) return const SizedBox.shrink();
-        final rating = store.ratingOf(movie.id) ?? 0;
+      builder: (context, store, child) {
+        final saved = store.find(movie.id);
+        if (saved?.status != MovieStatus.watched) {
+          return const SizedBox.shrink();
+        }
+        final rating = saved?.rating ?? 0;
 
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
@@ -237,7 +244,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                   for (var i = 1; i <= 10; i++)
                     Expanded(
                       child: InkResponse(
-                        onTap: () => store.rate(movie.id, i),
+                        onTap: () => store.rate(movie, i),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: Icon(
