@@ -25,6 +25,7 @@ Os dados dos filmes são obtidos a partir da API pública do TMDB
 - Perfil com estatísticas calculadas a partir das listas
 - Tema claro e escuro
 - Listas, notas, perfil e preferências guardados no dispositivo
+- Mensagem de erro com nova tentativa quando não há internet
 
 ## Tecnologias
 
@@ -33,16 +34,20 @@ Os dados dos filmes são obtidos a partir da API pública do TMDB
 | Interface | Flutter (Material 3) |
 | Gestão de estado | `provider` (`ChangeNotifier`) |
 | Rede | `http` e API do TMDB |
-| Persistência | `shared_preferences` |
+| Persistência das listas e notas | SQLite (`sqflite`) |
+| Persistência do perfil e preferências | `shared_preferences` |
+| Testes | `flutter_test` |
 
 ## Estrutura
 
 ```
 lib/
+  exceptions/ TmdbException
   models/     Movie, MovieDetails, CastMember, Genre
-  services/   TmdbService (pedidos à API)
+  services/   TmdbService (pedidos à API), SqliteDB (base de dados)
   state/      LibraryStore (listas e notas), ProfileStore (perfil e preferências)
   ui/         tema, páginas (pages) e componentes reutilizáveis (widgets)
+test/         testes unitários e de widgets
 ```
 
 ## Como executar
@@ -63,6 +68,12 @@ Requer o Flutter com Dart 3.13.5 ou superior.
    ```
    flutter pub get
    flutter run --dart-define-from-file=env.json
+   ```
+
+3. Correr os testes (opcional):
+
+   ```
+   flutter test
    ```
 
 ## Créditos
