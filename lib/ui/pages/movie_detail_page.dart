@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:pjam_movie_tracker/models/movie.dart';
 import 'package:pjam_movie_tracker/models/movie_details.dart';
 import 'package:pjam_movie_tracker/services/tmdb_service.dart';
-import 'package:pjam_movie_tracker/ui/app_theme.dart';
 import 'package:pjam_movie_tracker/ui/widgets/cast_card.dart';
+import 'package:pjam_movie_tracker/ui/widgets/error_message.dart';
 import 'package:provider/provider.dart';
 import 'package:pjam_movie_tracker/state/library_store.dart';
 
@@ -35,26 +35,23 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(title: Text(widget.movie.title)),
       body: FutureBuilder<MovieDetails>(
         future: _details,
         builder: (context, snapshot) {
-          return CustomScrollView(
-            slivers: [
-              _buildBackdrop(),
-              SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildHeader(snapshot.data),
-                    _buildActions(),
-                    _buildRating(),
-                    _buildOverview(),
-                    _buildCast(snapshot),
-                    const SizedBox(height: 32),
-                  ],
-                ),
-              ),
-            ],
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildBackdrop(),
+                _buildHeader(snapshot.data),
+                _buildActions(),
+                _buildRating(),
+                _buildOverview(),
+                _buildCast(snapshot),
+                const SizedBox(height: 32),
+              ],
+            ),
           );
         },
       ),
@@ -63,33 +60,27 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
 
   Widget _buildBackdrop() {
     final url = widget.movie.backdropUrl;
-    return SliverAppBar(
-      expandedHeight: 220,
-      pinned: true,
-      backgroundColor: AppTheme.accent,
-      flexibleSpace: FlexibleSpaceBar(
-        background: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (url == null)
-              Container(color: Theme.of(context).colorScheme.surfaceContainer)
-            else
-              Image.network(url, fit: BoxFit.cover),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black54,
-                    Colors.transparent,
-                    Theme.of(context).scaffoldBackgroundColor,
-                  ],
-                ),
+    if (url == null) return const SizedBox.shrink();
+
+    return SizedBox(
+      height: 220,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.network(url, fit: BoxFit.cover),
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.transparent,
+                  Theme.of(context).scaffoldBackgroundColor,
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -304,13 +295,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
       return const Center(child: CircularProgressIndicator());
     }
     if (snapshot.hasError) {
-      return Center(
-        child: TextButton.icon(
-          onPressed: _retry,
-          icon: const Icon(Icons.refresh),
-          label: const Text('Erro ao carregar. Tentar novamente'),
-        ),
-      );
+      return ErrorMessage(message: '${snapshot.error}', onRetry: _retry);
     }
     final cast = snapshot.data?.cast ?? [];
     if (cast.isEmpty) {
@@ -320,8 +305,8 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: cast.length,
-      separatorBuilder: (_, __) => const SizedBox(width: 12),
-      itemBuilder: (context, i) => CastCard(member: cast[i]),
+      separatorBuilder: (context, index) => const SizedBox(width: 12),
+      itemBuilder: (context, index) => CastCard(member: cast[index]),
     );
   }
 }

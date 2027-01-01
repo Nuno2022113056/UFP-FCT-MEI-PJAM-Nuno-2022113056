@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pjam_movie_tracker/models/genre.dart';
 import 'package:pjam_movie_tracker/models/movie.dart';
 import 'package:pjam_movie_tracker/services/tmdb_service.dart';
+import 'package:pjam_movie_tracker/ui/widgets/error_message.dart';
 import 'package:pjam_movie_tracker/ui/widgets/movie_grid.dart';
 import 'package:pjam_movie_tracker/ui/widgets/movie_row.dart';
 
@@ -15,7 +16,6 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   final TmdbService _service = TmdbService();
   final TextEditingController _controller = TextEditingController();
-  final Map<int, Future<List<Movie>>> _moviesByGenre = {};
   Future<List<Movie>>? _results;
   Genre? _selectedGenre;
 
@@ -24,10 +24,6 @@ class _SearchPageState extends State<SearchPage> {
     _controller.dispose();
     super.dispose();
   }
-
-  // Cada género só é pedido ao TMDB uma vez.
-  Future<List<Movie>> _moviesOf(Genre genre) =>
-      _moviesByGenre.putIfAbsent(genre.id, () => _service.getByGenre(genre.id));
 
   void _search() {
     final query = _controller.text.trim();
@@ -39,15 +35,24 @@ class _SearchPageState extends State<SearchPage> {
 
   void _clear() {
     _controller.clear();
-    setState(() => _results = null);
+    _search();
   }
 
   void _selectGenre(Genre genre, bool selected) {
     _controller.clear();
     setState(() {
-      _results = null;
       _selectedGenre = selected ? genre : null;
+      _results = selected ? _service.getByGenre(genre.id) : null;
     });
+  }
+
+  void _retry() {
+    final genre = _selectedGenre;
+    if (genre != null) {
+      _selectGenre(genre, true);
+    } else {
+      _search();
+    }
   }
 
   @override
@@ -58,7 +63,9 @@ class _SearchPageState extends State<SearchPage> {
         children: [
           _buildSearchField(),
           _buildGenreChips(),
-          Expanded(child: _buildContent()),
+          Expanded(
+            child: _results == null ? _buildGenreRows() : _buildResults(),
+          ),
         ],
       ),
     );
@@ -70,7 +77,7 @@ class _SearchPageState extends State<SearchPage> {
       child: TextField(
         controller: _controller,
         textInputAction: TextInputAction.search,
-        onSubmitted: (_) => _search(),
+        onSubmitted: (value) => _search(),
         decoration: InputDecoration(
           hintText: 'Pesquisar por título',
           filled: true,
@@ -99,9 +106,9 @@ class _SearchPageState extends State<SearchPage> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: Genre.all.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final genre = Genre.all[i];
+        separatorBuilder: (context, index) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final genre = Genre.all[index];
           return Center(
             child: ChoiceChip(
               label: Text(genre.name),
@@ -114,18 +121,34 @@ class _SearchPageState extends State<SearchPage> {
     );
   }
 
-  Widget _buildContent() {
-    final results = _results;
-    if (results != null) return FutureMovieGrid(future: results);
+  /// Sem pesquisa: uma fila de filmes por género.
+  Widget _buildGenreRows() {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          for (final genre in Genre.all)
+            MovieRow(
+              title: genre.name,
+              loadMovies: () => _service.getByGenre(genre.id),
+            ),
+        ],
+      ),
+    );
+  }
 
-    final genre = _selectedGenre;
-    if (genre != null) return FutureMovieGrid(future: _moviesOf(genre));
+  /// Com pesquisa ou género escolhido: a grelha de resultados.
+  Widget _buildResults() {
+    return FutureBuilder<List<Movie>>(
+      future: _results,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError) {
+          return ErrorMessage(message: '${snapshot.error}', onRetry: _retry);
+        }
 
-    return ListView.builder(
-      itemCount: Genre.all.length,
-      itemBuilder: (context, i) {
-        final genre = Genre.all[i];
-        return MovieRow(title: genre.name, future: _moviesOf(genre));
+        final movies = snapshot.data!;
+        return MovieGrid(movies: movies, emptyText: 'Sem resultados');
       },
     );
   }

@@ -33,29 +33,3 @@ class MovieGrid extends StatelessWidget {
     );
   }
 }
-
-/// Grelha para filmes que ainda estão a ser carregados.
-class FutureMovieGrid extends StatelessWidget {
-  final Future<List<Movie>> future;
-
-  const FutureMovieGrid({super.key, required this.future});
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<List<Movie>>(
-      future: future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (snapshot.hasError) {
-          return Center(child: Text('Erro: ${snapshot.error}'));
-        }
-        return MovieGrid(
-          movies: snapshot.data ?? [],
-          emptyText: 'Sem resultados',
-        );
-      },
-    );
-  }
-}

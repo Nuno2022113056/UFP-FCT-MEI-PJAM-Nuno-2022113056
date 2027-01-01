@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:pjam_movie_tracker/exceptions/tmdb_exception.dart';
 import 'package:pjam_movie_tracker/models/movie.dart';
 import 'package:pjam_movie_tracker/models/movie_details.dart';
 
@@ -18,15 +19,23 @@ class TmdbService {
     Map<String, String>? query,
   ]) async {
     if (_token.isEmpty) {
-      throw Exception('Falta o token do TMDB (ver o README)');
+      throw TmdbException('Falta o token do TMDB (ver o README)');
     }
     final uri = Uri.parse('$_baseUrl$path')
         .replace(queryParameters: {'language': 'pt-PT', ...?query});
-    final response = await http.get(uri, headers: _headers);
-    if (response.statusCode != 200) {
-      throw Exception('Erro TMDB: ${response.statusCode}');
+
+    final http.Response response;
+    try {
+      response = await http.get(uri, headers: _headers);
+    } on http.ClientException {
+      throw TmdbException('Sem ligação ao TMDB. Verifica a internet.');
     }
-    return jsonDecode(response.body) as Map<String, dynamic>;
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    } else {
+      throw TmdbException('Erro do TMDB (código ${response.statusCode})');
+    }
   }
 
   Future<List<Movie>> _getMovies(

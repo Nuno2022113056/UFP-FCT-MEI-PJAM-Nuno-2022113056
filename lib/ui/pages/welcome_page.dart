@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pjam_movie_tracker/models/genre.dart';
-import 'package:pjam_movie_tracker/models/movie.dart';
 import 'package:pjam_movie_tracker/services/tmdb_service.dart';
 import 'package:pjam_movie_tracker/state/profile_store.dart';
 import 'package:pjam_movie_tracker/ui/app_theme.dart';
@@ -20,7 +19,6 @@ class _WelcomePageState extends State<WelcomePage> {
   late final TextEditingController _name;
   late final TextEditingController _email;
   late final TextEditingController _bio;
-  late final Future<List<Movie>> _nowPlaying;
   late String? _genre;
   late bool _showTrending;
   late bool _showNowPlaying;
@@ -37,7 +35,6 @@ class _WelcomePageState extends State<WelcomePage> {
     _showTrending = profile.showTrending;
     _showNowPlaying = profile.showNowPlaying;
     _showRatings = profile.showRatings;
-    _nowPlaying = TmdbService().getNowPlaying();
   }
 
   @override
@@ -102,7 +99,10 @@ class _WelcomePageState extends State<WelcomePage> {
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
               Padding(padding: const EdgeInsets.all(24), child: _buildForm()),
-              MovieRow(title: 'Novidades', future: _nowPlaying),
+              MovieRow(
+                title: 'Novidades',
+                loadMovies: TmdbService().getNowPlaying,
+              ),
             ],
           ),
         ),
